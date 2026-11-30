@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 
 import { dict, isLocale, locales } from "@/content/site";
-import { Footer, Header, ScrollRail, SmoothScroll } from "@/components/sq/chrome";
+import { Footer, Header, SmoothScroll } from "@/components/sq/chrome";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFF7ED" };
 
@@ -14,21 +14,24 @@ export function generateStaticParams() {
 
 const seo = {
   ar: {
-    title: "صناديقي | نظام توصيل وعمليات للتجارة الإلكترونية، مربوط مع شوبيفاي",
-    description: "الطلبات، المخزون، التغليف، المناديب والتحصيل عند الاستلام بنظام واحد مربوط مع متجرك على شوبيفاي. ثبّت صناديقي وخلّي طلباتك تمشي لحالها.",
+    title: "صناديقي.. فرحتك بصندوق",
+    description: "كل ما تحتاجه في مكان واحد، يصلك إلى بابك. تسوّق من صناديقي واستلم طلبك في صندوق يفرحك.",
   },
   en: {
-    title: "Sanadiqi | Delivery & operations for e-commerce, connected to Shopify",
-    description: "Orders, stock, packing, couriers and cash on delivery in one system connected to your Shopify store. Install Sanadiqi and let your orders run themselves.",
+    title: "Sanadiqi. Joy in a box.",
+    description: "Everything you need in one place, delivered to your door. Shop at Sanadiqi and receive your order in a box that makes you smile.",
   },
 } as const;
+
+// Runs before first paint: marks that JS is available so reveal animations can start hidden.
+const BOOT = `document.documentElement.classList.add("js")`;
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   return {
     // Set NEXT_PUBLIC_SITE_URL to the real domain so links in previews and hreflang are absolute.
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanadiqi.com"),
     title: seo[lang].title,
     description: seo[lang].description,
     alternates: { languages: { ar: "/ar", en: "/en" } },
@@ -42,16 +45,20 @@ export default async function Layout({ children, params }: LayoutProps<"/[lang]"
   if (!isLocale(lang)) notFound();
   const t = dict[lang];
   return (
-    <html lang={lang} dir={t.dir}>
+    <html lang={lang} dir={t.dir} suppressHydrationWarning>
       <head>
-        <link rel="preload" href={`/fonts/alexandria-${lang === "ar" ? "arabic" : "latin"}-wght-normal.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: BOOT }} />
+        {lang === "ar" ? (
+          <link rel="preload" href="/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        ) : (
+          <link rel="preload" href="/fonts/geom-600.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        )}
       </head>
       <body>
         <SmoothScroll />
         <Header t={t} lang={lang} />
         {children}
         <Footer t={t} lang={lang} />
-        <ScrollRail />
       </body>
     </html>
   );

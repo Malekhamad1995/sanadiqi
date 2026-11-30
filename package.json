@@ -2,7 +2,7 @@
   "name": "sanadiqi",
   "version": "0.1.0",
   "private": true,
-  "description": "Sanadiqi (صناديقي) — landing page for the e-commerce delivery & operations system (Arabic/English)",
+  "description": "Sanadiqi (صناديقي) — the store introduction site at sanadiqi.com (Arabic/English)",
   "engines": {
     "node": ">=24"
   },

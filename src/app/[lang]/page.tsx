@@ -1,9 +1,8 @@
 import { notFound } from "next/navigation";
 
-import { dict, isLocale } from "@/content/site";
-import { Hero, Strip } from "@/components/sq/hero";
-import { Journey } from "@/components/sq/journey";
-import { Dashboard, Faq, Features, FinalCta, ShopifyFlow, Why } from "@/components/sq/sections";
+import { Hero } from "@/components/sq/hero";
+import { Categories, CtaBand, Essentials, Steps } from "@/components/sq/sections";
+import { dict, isLocale, STORE_URL } from "@/content/site";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -11,25 +10,22 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const t = dict[lang];
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "Sanadiqi",
-    alternateName: "صناديقي",
-    applicationCategory: "BusinessApplication",
-    operatingSystem: "Web",
-    description: t.hero.sub,
+    "@type": "OnlineStore",
+    name: t.name,
+    url: "https://sanadiqi.com",
+    email: "info@sanadiqi.com",
+    logo: "https://sanadiqi.com/brand/icon-color.png",
+    slogan: t.home.title,
+    sameAs: [STORE_URL],
   };
   return (
-    <main>
+    <main id="main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero t={t} lang={lang} />
-      <Strip t={t} />
-      <Journey t={t} />
-      <Features t={t} />
-      <Dashboard t={t} lang={lang} />
-      <ShopifyFlow t={t} lang={lang} />
-      <Why t={t} />
-      <Faq t={t} />
-      <FinalCta t={t} lang={lang} />
+      <Categories t={t} lang={lang} />
+      <Steps t={t} />
+      <Essentials t={t} lang={lang} />
+      <CtaBand t={t} lang={lang} />
     </main>
   );
 }

@@ -1,35 +1,52 @@
 @import "tailwindcss";
 
-/* Alexandria: a geometric Arabic + Latin family, close to the wordmark. Self-hosted so it can be preloaded. SIL OFL. */
+/*
+ * Brand fonts, self-hosted so they can be preloaded (both SIL OFL, from Google Fonts).
+ * The stack is Geom then Cairo: Latin letters and digits come from Geom, Arabic letters fall through to Cairo.
+ * (They must be separate families: faces with different weight ranges under one name break the fallback.)
+ */
 @font-face {
-  font-family: "Alexandria";
+  font-family: "Cairo";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 200 1000;
   font-display: swap;
-  src: url(/fonts/alexandria-arabic-wght-normal.woff2) format("woff2-variations");
+  src: url(/fonts/cairo-arabic.woff2) format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
 @font-face {
-  font-family: "Alexandria";
+  font-family: "Geom";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 400 550;
   font-display: swap;
-  src: url(/fonts/alexandria-latin-wght-normal.woff2) format("woff2-variations");
+  src: url(/fonts/geom-500.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geom";
+  font-style: normal;
+  font-weight: 551 900;
+  font-display: swap;
+  src: url(/fonts/geom-600.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* The approved palette. */
 @theme inline {
-  --color-ink: #0f4c5c;
-  --color-ink-2: #0b3a47;
-  --color-teal: #2c7a7b;
-  --color-teal-light: #4fa3a2;
+  --color-teal: #0f4c5c;
+  --color-teal-2: #0b3c49;
+  --color-teal-3: #17657a;
   --color-orange: #e36414;
   --color-orange-dark: #b84e0c;
   --color-orange-light: #f4a261;
   --color-cream: #fff7ed;
-  --color-sand: #e8d9c5;
-  --color-sand-dark: #c9b79e;
-  --font-sans: "Alexandria", system-ui, sans-serif;
+  --color-cream-2: #fdeedb;
+  --color-blue-light: #cde5e4;
+  --color-ink: #14252b;
+  --color-ink-soft: #3f5157;
+  --font-sans: "Geom", "Cairo", system-ui, sans-serif;
+  --shadow-card: 0 1px 0 rgb(15 76 92 / 0.05), 0 18px 40px -26px rgb(15 76 92 / 0.45);
+  --shadow-lift: 0 2px 0 rgb(15 76 92 / 0.05), 0 30px 60px -30px rgb(15 76 92 / 0.55);
+  --shadow-button: 0 10px 24px -12px rgb(184 78 12 / 0.8), inset 0 -3px 0 rgb(20 37 43 / 0.16);
 }
 
 html.lenis,
@@ -47,39 +64,35 @@ html {
   background: var(--color-cream);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
 }
 body {
   font-family: var(--font-sans);
+  font-weight: 500;
   overflow-x: clip;
 }
 ::selection {
-  background: var(--color-orange);
-  color: var(--color-cream);
+  background: var(--color-orange-light);
+  color: var(--color-ink);
 }
 :focus-visible {
-  outline: 2px solid var(--color-orange);
+  outline: 3px solid var(--color-orange);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
-/* Words split for reveals. */
-.split-word {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding-block: 0.12em 0.2em;
-  margin-block: -0.12em -0.2em;
+/* Headings: Cairo 800 in Arabic, Geom 600 in English. */
+.heading {
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
-html[lang="ar"] .split-word {
-  padding-block: 0.22em 0.32em;
-  margin-block: -0.22em -0.32em;
-}
-.split-word > span {
-  display: inline-block;
-  will-change: transform;
+html[lang="en"] .heading {
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
-/* Dotted isometric floor, the grid the boxes sit on. */
+/* Isometric floor grid that the boxes sit on. */
 .iso-grid {
   background-image:
     linear-gradient(30deg, rgb(15 76 92 / 0.07) 1px, transparent 1px),
@@ -88,129 +101,108 @@ html[lang="ar"] .split-word {
 }
 .iso-grid-dark {
   background-image:
-    linear-gradient(30deg, rgb(255 247 237 / 0.06) 1px, transparent 1px),
-    linear-gradient(150deg, rgb(255 247 237 / 0.06) 1px, transparent 1px);
+    linear-gradient(30deg, rgb(205 229 228 / 0.08) 1px, transparent 1px),
+    linear-gradient(150deg, rgb(205 229 228 / 0.08) 1px, transparent 1px);
   background-size: 34px 20px;
 }
 
-/* Packing tape strip used as a section divider and on buttons. */
+/* Packing tape, used as a divider and on the Shop button. */
 .tape-strip {
   background: repeating-linear-gradient(-45deg, var(--color-orange) 0 18px, var(--color-orange-dark) 18px 20px);
 }
 
-@keyframes marquee {
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
+/* Reveal on scroll. Hidden only once JS has run (html.js), so nothing is lost without it. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
 }
-@keyframes marquee-rtl {
-  to {
-    transform: translate3d(50%, 0, 0);
-  }
-}
-.marquee-track {
-  animation: marquee var(--dur, 30s) linear infinite;
-}
-html[dir="rtl"] .marquee-track {
-  animation-name: marquee-rtl;
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.1, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1);
+  transition-delay: var(--d, 0ms);
 }
 
 @keyframes float {
-  0%, 100% {
-    transform: translateY(0) rotate(var(--r, 0deg));
-  }
-  50% {
-    transform: translateY(-10px) rotate(var(--r, 0deg));
-  }
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-12px) rotate(var(--r, 0deg)); }
 }
-.float {
-  animation: float 5s ease-in-out infinite;
-}
+.float { animation: float 5.5s ease-in-out infinite; }
 
-@keyframes hop {
-  0% {
-    transform: translateY(0) rotate(0);
-  }
-  40% {
-    transform: translateY(-28px) rotate(-10deg);
-  }
-  70% {
-    transform: translateY(0) rotate(4deg) scaleY(0.92);
-  }
-  100% {
-    transform: translateY(0) rotate(0);
-  }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
 }
-
-@keyframes sync-move {
-  0% {
-    inset-inline-start: 0%;
-    opacity: 0;
-    transform: translateY(-50%) scale(0.6);
-  }
-  15%,
-  85% {
-    opacity: 1;
-    transform: translateY(-50%) scale(1);
-  }
-  100% {
-    inset-inline-start: calc(100% - 1.5rem);
-    opacity: 0;
-    transform: translateY(-50%) scale(0.6);
-  }
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
 }
-.sync-chip {
-  animation: sync-move 2.7s ease-in-out infinite;
-}
-
-@keyframes slide-in {
-  from {
-    transform: translateY(-12px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
 @keyframes ping-soft {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
 }
-.ping-soft {
-  animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+.ping-soft { animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+@keyframes marquee-rtl { to { transform: translate3d(50%, 0, 0); } }
+.marquee-track { animation: marquee var(--dur, 34s) linear infinite; }
+html[dir="rtl"] .marquee-track { animation-name: marquee-rtl; }
+
+@keyframes dash { to { stroke-dashoffset: -40; } }
+.dash-flow { stroke-dasharray: 6 8; animation: dash 1.4s linear infinite; }
+
+/* Confetti that bursts from the opened box. */
+@keyframes burst {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) rotate(var(--rot)); opacity: 0; }
 }
 
-@keyframes dash {
-  to {
-    stroke-dashoffset: -40;
-  }
+/* Long-form text on the policy pages. */
+.prose-sq {
+  color: var(--color-ink-soft);
+  font-size: 1.05rem;
+  line-height: 1.95;
 }
-.dash-flow {
-  stroke-dasharray: 6 8;
-  animation: dash 1.2s linear infinite;
+html[lang="en"] .prose-sq { line-height: 1.75; }
+.prose-sq > * + * { margin-top: 1em; }
+.prose-sq h2 {
+  color: var(--color-teal);
+  font-weight: 800;
+  font-size: 1.45rem;
+  line-height: 1.35;
+  margin-top: 2.2em;
+  scroll-margin-top: 7rem;
 }
+.prose-sq ul { padding-inline-start: 0; list-style: none; }
+.prose-sq ul > li { position: relative; padding-inline-start: 1.5em; }
+.prose-sq ul > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.2em;
+  top: 0.8em;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 2px;
+  background: var(--color-orange);
+  transform: rotate(45deg);
+}
+html[lang="en"] .prose-sq ul > li::before { top: 0.62em; }
+.prose-sq li + li { margin-top: 0.45em; }
+.prose-sq a { color: var(--color-orange-dark); text-decoration: underline; text-underline-offset: 4px; }
+.prose-sq strong { color: var(--color-ink); font-weight: 700; }
+
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .js [data-reveal] { opacity: 1 !important; transform: none !important; }
 }
 
-.no-bar {
-  scrollbar-width: none;
-}
-.no-bar::-webkit-scrollbar {
-  display: none;
-}
+@keyframes draw { to { stroke-dashoffset: 0; } }
