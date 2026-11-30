@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,7 +17,18 @@ export function SmoothScroll() {
 
   useEffect(() => {
     const { gsap, ScrollTrigger } = ensureGsap();
-    if (prefersReducedMotion()) return;
+    // Pinned sections must be re-measured when fonts or images change the page height.
+    let timer = 0;
+    let last = document.body.scrollHeight;
+    const ro = new ResizeObserver(() => {
+      const h = document.body.scrollHeight;
+      if (Math.abs(h - last) < 4) return;
+      last = h;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+    });
+    ro.observe(document.body);
+    if (prefersReducedMotion()) return () => ro.disconnect();
     const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
     window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
@@ -25,6 +36,8 @@ export function SmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     return () => {
+      ro.disconnect();
+      window.clearTimeout(timer);
       gsap.ticker.remove(tick);
       lenis.destroy();
       window.__lenis = undefined;
@@ -51,6 +64,35 @@ export function SmoothScroll() {
   return null;
 }
 
+/** A dashed rail at the page edge; a box rolls down it as you scroll. */
+export function ScrollRail() {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const on = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? window.scrollY / max : 0;
+      el.style.transform = `translateY(${p * (window.innerHeight * 0.6 - 26)}px) rotate(${p * 720}deg)`;
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+    };
+  }, []);
+  return (
+    <div aria-hidden className="pointer-events-none fixed end-4 top-[20vh] z-40 hidden h-[60vh] w-6 xl:block">
+      <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[repeating-linear-gradient(to_bottom,rgb(15_76_92/0.3)_0_6px,transparent_6px_12px)]" />
+      <div ref={box} className="relative h-[26px] w-6">
+        <IsoBox tone="orange" className="h-full w-full" />
+      </div>
+    </div>
+  );
+}
+
 export function scrollToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -59,16 +101,39 @@ export function scrollToId(id: string) {
 }
 
 /** "Shop now": an orange parcel with a strip of packing tape and dark text, as the identity asks. */
-export function ShopButton({ t, lang, size = "md", href = storeLink(), className = "" }: { t: Dict; lang: Locale; size?: "sm" | "md" | "lg"; href?: string; className?: string }) {
+export function ShopButton({
+  t,
+  lang,
+  size = "md",
+  href = storeLink(),
+  tone = "orange",
+  className = "",
+}: {
+  t: Dict;
+  lang: Locale;
+  size?: "sm" | "md" | "lg";
+  href?: string;
+  /** "teal" is only for orange backgrounds, where an orange button would disappear. */
+  tone?: "orange" | "teal";
+  className?: string;
+}) {
   const Arrow = lang === "ar" ? ArrowLeft : ArrowRight;
   const sizes = { sm: "h-10 px-4 text-[0.95rem] gap-2", md: "h-12 px-6 text-base gap-2.5", lg: "h-16 px-8 text-lg gap-3" };
+  const tones = {
+    orange: "bg-orange text-ink shadow-button hover:shadow-[0_16px_30px_-12px_rgb(184_78_12/0.9),inset_0_-3px_0_rgb(20_37_43/0.16)]",
+    teal: "bg-teal text-cream shadow-[0_10px_0_0_#0b3c49,0_22px_40px_-14px_rgb(15_76_92/0.7)] hover:shadow-[0_12px_0_0_#0b3c49,0_26px_44px_-14px_rgb(15_76_92/0.8)]",
+  };
   return (
     <a
       href={href}
-      className={`group relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-orange font-bold text-ink shadow-button transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgb(184_78_12/0.9),inset_0_-3px_0_rgb(20_37_43/0.16)] active:translate-y-0.5 ${sizes[size]} ${className}`}
+      className={`group relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-2xl font-bold transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 active:translate-y-0.5 ${tones[tone]} ${sizes[size]} ${className}`}
     >
-      <span aria-hidden className="tape-strip absolute inset-y-0 w-2 opacity-60 [inset-inline-end:22%] transition-[inset] duration-500 group-hover:[inset-inline-end:78%]" />
-      <span className="relative">{t.shop}</span>
+      {tone === "teal" ? (
+        <span aria-hidden className="absolute inset-y-0 w-3 bg-cream/90 [inset-inline-start:0.75rem]" />
+      ) : (
+        <span aria-hidden className="tape-strip absolute inset-y-0 w-2 opacity-60 [inset-inline-end:22%] transition-[inset] duration-500 group-hover:[inset-inline-end:78%]" />
+      )}
+      <span className={`relative ${tone === "teal" ? "ps-5" : ""}`}>{t.shop}</span>
       <Arrow aria-hidden className="relative h-[1.1em] w-[1.1em] transition-transform duration-300 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1" strokeWidth={2.4} />
     </a>
   );

@@ -41,6 +41,7 @@ export const BRAND = {
 };
 
 export type BoxTone = "teal" | "orange" | "sand";
+export type StageId = "browse" | "checkout" | "pack" | "road" | "door" | "exchange";
 
 /** CONFIRM: product sections and their store links (path is appended to STORE_URL). */
 export const CATEGORIES: { id: string; path: string; tone: BoxTone; ar: string; en: string; arNote: string; enNote: string }[] = [
@@ -91,7 +92,28 @@ const ar = {
     ],
     promiseMore: "اقرأ الشروط كاملة",
     ctaTitle: "جاهز تفتح صندوقك؟",
-    ctaText: "منتجاتك بانتظارك في المتجر.",
+    ctaText: "منتجاتك بانتظارك في المتجر، والفرحة توصلك لباب البيت.",
+  },
+  journey: {
+    kicker: "رحلة صندوقك",
+    title: "صندوق واحد، ست محطات، وفرحة على الباب.",
+    sub: "انزل مع الصفحة وتابع طلبك من أول ضغطة لحد ما يوصلك:",
+    stages: [
+      { id: "browse", t: "تختار منتجاتك", d: "تتصفح الأقسام وتضيف ما يعجبك إلى السلة بضغطة." },
+      { id: "checkout", t: "تطلب بضغطة", d: "تكتب عنوانك وتختار طريقة الدفع، ويتأكد طلبك فوراً." },
+      { id: "pack", t: "نجهّز صندوقك", d: "نجمع منتجاتك ونتأكد منها ونغلّفها بعناية كأنها هدية." },
+      { id: "road", t: "في الطريق إليك", d: "ينطلق صندوقك إلى عنوانك، ونبلغك بموعد الوصول قبلها." },
+      { id: "door", t: "يصلك إلى بابك", d: "تستلم صندوقك وتفتحه. هنا تبدأ الفرحة." },
+      { id: "exchange", t: "وإذا ما ناسبك؟", d: "تستبدله أو ترجعه خلال {days} أيام من الاستلام، بلا تعقيد." },
+    ],
+    screens: {
+      browse: { title: "المتجر", add: "أضف", added: "في السلة", cart: "السلة" },
+      checkout: { title: "إتمام الطلب", rows: ["عنوان التوصيل", "رقم الهاتف", "طريقة الدفع"], cta: "أكّد الطلب", done: "تم تأكيد طلبك" },
+      pack: { title: "نجهّز صندوقك", items: ["نجمع المنتجات", "نتأكد من كل قطعة", "نغلّف بعناية", "نغلق الصندوق"] },
+      road: { title: "في الطريق", msg: "صندوقك في الطريق إليك، وسنتواصل معك قبل الوصول.", steps: ["خرج من المستودع", "في الطريق", "قريب منك"] },
+      door: { title: "وصل!", note: "تم التسليم", open: "افتح صندوقك" },
+      exchange: { title: "استبدال أو إرجاع", within: "خلال {days} أيام", swap: "استبدال", back: "إرجاع", status: "استلمنا طلبك وسنتواصل معك" },
+    },
   },
   about: {
     kicker: "من نحن",
@@ -174,7 +196,28 @@ const en: Dict = {
     ],
     promiseMore: "Read the full terms",
     ctaTitle: "Ready to open your box?",
-    ctaText: "Your products are waiting in the store.",
+    ctaText: "Your products are waiting in the store, and the joy comes to your door.",
+  },
+  journey: {
+    kicker: "Your box's journey",
+    title: "One box, six stops, one happy doorstep.",
+    sub: "Scroll and follow your order from the first tap to your door:",
+    stages: [
+      { id: "browse", t: "You pick your products", d: "Browse the sections and add what you like to the cart in one tap." },
+      { id: "checkout", t: "You order in one tap", d: "Enter your address, choose how to pay, and your order is confirmed right away." },
+      { id: "pack", t: "We pack your box", d: "We gather your products, check them and wrap them with care, like a gift." },
+      { id: "road", t: "On its way to you", d: "Your box heads to your address, and we let you know before it arrives." },
+      { id: "door", t: "At your door", d: "You receive your box and open it. That is where the joy starts." },
+      { id: "exchange", t: "Not quite right?", d: "Exchange or return it within {days} days of delivery, no fuss." },
+    ],
+    screens: {
+      browse: { title: "Store", add: "Add", added: "In cart", cart: "Cart" },
+      checkout: { title: "Checkout", rows: ["Delivery address", "Phone number", "Payment method"], cta: "Confirm order", done: "Your order is confirmed" },
+      pack: { title: "Packing your box", items: ["Gather the products", "Check every item", "Wrap with care", "Close the box"] },
+      road: { title: "On the way", msg: "Your box is on its way. We will contact you before we arrive.", steps: ["Left the warehouse", "On the road", "Nearly there"] },
+      door: { title: "Delivered!", note: "Handed over", open: "Open your box" },
+      exchange: { title: "Exchange or return", within: "Within {days} days", swap: "Exchange", back: "Return", status: "We got your request and will be in touch" },
+    },
   },
   about: {
     kicker: "About us",

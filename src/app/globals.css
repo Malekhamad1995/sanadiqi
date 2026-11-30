@@ -206,3 +206,27 @@ html[lang="en"] .prose-sq ul > li::before { top: 0.62em; }
 }
 
 @keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Words split for reveals (Arabic keeps its letters joined: we split by word). */
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.12em 0.2em;
+  margin-block: -0.12em -0.2em;
+}
+html[lang="ar"] .split-word {
+  padding-block: 0.22em 0.36em;
+  margin-block: -0.22em -0.36em;
+}
+.split-word > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+@keyframes hop {
+  0% { transform: translateY(0) rotate(0); }
+  40% { transform: translateY(-28px) rotate(-10deg); }
+  70% { transform: translateY(0) rotate(4deg) scaleY(0.92); }
+  100% { transform: translateY(0) rotate(0); }
+}

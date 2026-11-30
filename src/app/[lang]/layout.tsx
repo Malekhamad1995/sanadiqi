@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 
 import { dict, isLocale, locales } from "@/content/site";
-import { Footer, Header, SmoothScroll } from "@/components/sq/chrome";
+import { Footer, Header, ScrollRail, SmoothScroll } from "@/components/sq/chrome";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#FFF7ED" };
 
@@ -59,6 +59,7 @@ export default async function Layout({ children, params }: LayoutProps<"/[lang]"
         <Header t={t} lang={lang} />
         {children}
         <Footer t={t} lang={lang} />
+        <ScrollRail />
       </body>
     </html>
   );
