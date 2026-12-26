@@ -1,0 +1,31 @@
+SANADIQI - BRAND COLORS
+
+Sanadiqi Green
+  HEX #176449
+  RGB 23, 100, 73
+  CMYK 77 0 27 61
+
+Sanadiqi Orange
+  HEX #F17B27
+  RGB 241, 123, 39
+  CMYK 0 49 84 5
+
+Warm Cream
+  HEX #F6F0E7
+  RGB 246, 240, 231
+  CMYK 0 2 6 4
+
+Deep Forest
+  HEX #0E3B2B
+  RGB 14, 59, 43
+  CMYK 76 0 27 77
+
+Charcoal
+  HEX #2B2B2B
+  RGB 43, 43, 43
+  CMYK 0 0 0 83
+
+White
+  HEX #FFFFFF
+  RGB 255, 255, 255
+  CMYK 0 0 0 0

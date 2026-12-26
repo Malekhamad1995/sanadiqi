@@ -1,0 +1,28 @@
+SANADIQI BRAND KIT  |  حزمة هوية صناديقي
+
+01 Brand Guidelines ........ دليل الهوية الكامل (PDF) + صفحاته كصور
+02 Logo - Primary Vertical . الشعار الأساسي العمودي
+03 Logo - Horizontal ....... الشعار الأفقي
+04 Logo - Icon ............. الرمز لوحده
+05 Logo - Wordmark ......... الاسم لوحده (عربي + إنجليزي)
+06 App Icon and Favicon .... أيقونة التطبيق وأيقونة الموقع
+07 Social Media ............ صورة البروفايل
+08 Colors .................. الألوان (ASE لبرامج Adobe + ملف نصي)
+09 Fonts ................... الخطوط
+
+Each logo folder has / كل مجلد شعار فيه:
+  SVG  - vector, for web and editing (يفتح بـ Illustrator)
+  PDF  - vector, for print and Illustrator (للطباعة)
+  PNG  - transparent background, high resolution (خلفية شفافة)
+  JPG  - with background, high resolution (مع خلفية)
+
+Color versions / نسخ الألوان:
+  Full_Color .......... الألوان الكاملة - للخلفيات الفاتحة
+  Full_Color_On_Cream . على الكريمي (JPG فقط)
+  Reverse_On_Green .... معكوس - للخلفيات الخضراء والغامقة
+  On_Orange ........... على البرتقالي
+  Mono_Green .......... لون واحد أخضر
+  Mono_Black .......... لون واحد أسود
+  Mono_White .......... لون واحد أبيض
+
+Brand identity by Design Odyssey
