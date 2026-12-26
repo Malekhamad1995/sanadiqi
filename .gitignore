@@ -20,3 +20,6 @@ next-env.d.ts
 *.pem
 .env*
 npm-debug.log*
+
+# local tool state
+.omc/
