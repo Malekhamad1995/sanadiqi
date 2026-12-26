@@ -2,41 +2,90 @@
 
 import { useId, type CSSProperties, type ReactNode } from "react";
 
-import { MARK, MARK_VIEWBOX, WORD_AR, WORD_DOTS, WORD_EN } from "./brand-art";
+import { KraftShape } from "./box";
+import { MARK, MARK_VIEWBOX, ORBIT_STRANDS, WORD_AR, WORD_DOTS, WORD_EN } from "./brand-art";
+
+/** Covers the whole symbol: the pen's mask at rest, so the finished orbit is the untouched artwork. */
+export const FULL = "M200 150H880V670H200Z";
+/** The cube's outline. The parcel is hidden behind all of it, not seen through its openings. */
+const CUBE = "M540 216L697 305V512L540 602L380 512V305Z";
+/** Without JavaScript the pen is this many strokes on top of each other, from a fine point to the full width. */
+const NIBS = 30;
+/** Full width of the pen on each strand, and how far behind the first strand it runs. */
+export const PENS = [
+  { width: 54, late: 0 },
+  { width: 36, late: 0.05 },
+];
 
 /**
- * The ellipse the orbit follows, in the mark's own coordinates (fitted to the artwork).
- * An angle of 0 points right; angles grow the way the parcel flies: front, right, behind, left.
+ * The orbit as two strands that a pen can draw. "js": orbit-motion.ts shapes the pen frame by frame.
+ * "css": keyframes on --p, for the opening curtain, which must not wait for scripts (see .mk-nib in globals.css).
  */
-export const ORBIT = { cx: 534.2, cy: 402.4, rx: 252, ry: 138.6, tilt: -16.26, start: -100 };
-
-/** A point on the orbit. `behind` is true while it passes at the back of the box. */
-export function orbitPoint(deg: number) {
-  const t = (deg * Math.PI) / 180;
-  const r = (ORBIT.tilt * Math.PI) / 180;
-  const x = ORBIT.rx * Math.cos(t);
-  const y = -ORBIT.ry * Math.sin(t);
-  return { x: ORBIT.cx + x * Math.cos(r) - y * Math.sin(r), y: ORBIT.cy + x * Math.sin(r) + y * Math.cos(r), behind: Math.sin(t) > 0, depth: -Math.sin(t) };
+function Ring({ orbit, by }: { orbit: string; by: "js" | "css" }) {
+  const id = useId().replace(/[^\w-]/g, "");
+  return (
+    <g className="mk-ring">
+      {ORBIT_STRANDS.map((s, i) => (
+        <g key={i}>
+          <mask id={`${id}m${i}`} maskUnits="userSpaceOnUse" x="200" y="150" width="680" height="520">
+            {by === "js" ? (
+              <path data-pen={i} data-guide={s.guide} d={FULL} fill="#fff" />
+            ) : (
+              Array.from({ length: NIBS }, (_, k) => {
+                const n = k / (NIBS - 1);
+                return (
+                  <path
+                    key={k}
+                    d={s.guide}
+                    pathLength={1}
+                    className="mk-nib"
+                    fill="none"
+                    stroke="#fff"
+                    strokeWidth={(PENS[i].width * Math.max(0.03, n)).toFixed(1)}
+                    style={{ ["--a" as string]: (n * n).toFixed(3), ["--late" as string]: PENS[i].late } as CSSProperties}
+                  />
+                );
+              })
+            )}
+          </mask>
+          <g mask={`url(#${id}m${i})`}>
+            <path fill={orbit} d={s.art} />
+          </g>
+        </g>
+      ))}
+    </g>
+  );
 }
 
-/** The symbol's parts. With `sweep`, the orbit sits under a mask (.mk-sweep) that can draw it around the box. */
-export function MarkParts({ main = "var(--logo-main)", orbit = "var(--logo-orbit)", sweep = false }: { main?: string; orbit?: string; sweep?: boolean }) {
+/**
+ * The symbol's parts. `sweep` makes the orbit drawable (see Ring); `parcel` adds the little kraft box
+ * that carries the pen, once behind the cube and once in front of it (moved by orbit-motion.ts).
+ */
+export function MarkParts({ main = "var(--logo-main)", orbit = "var(--logo-orbit)", sweep, parcel = false }: { main?: string; orbit?: string; sweep?: "js" | "css"; parcel?: boolean }) {
   const id = useId().replace(/[^\w-]/g, "");
   return (
     <>
-      {sweep ? (
-        <mask id={id} maskUnits="userSpaceOnUse" x="200" y="150" width="680" height="520">
-          <g transform={`translate(${ORBIT.cx} ${ORBIT.cy}) rotate(${ORBIT.tilt}) scale(1 -${ORBIT.ry / ORBIT.rx}) rotate(${ORBIT.start})`}>
-            <circle className="mk-sweep" r={ORBIT.rx} fill="none" stroke="#fff" strokeWidth={ORBIT.rx * 2} pathLength={1} />
+      {sweep ? <Ring orbit={orbit} by={sweep} /> : <path fill={orbit} d={MARK.orbit} />}
+      {parcel ? (
+        <>
+          <clipPath id={`${id}c`}>
+            <path clipRule="evenodd" d={`M100 50H980V770H100Z${CUBE}`} />
+          </clipPath>
+          <g clipPath={`url(#${id}c)`}>
+            <g data-parcel="back" visibility="hidden">
+              <KraftShape />
+            </g>
           </g>
-        </mask>
+        </>
       ) : null}
       <path className="mk-left" fill={main} d={MARK.left} />
       <path className="mk-right" fill={main} d={MARK.right} />
       <path className="mk-top" fill={main} d={MARK.top} />
-      <g mask={sweep ? `url(#${id})` : undefined}>
-        <path fill={orbit} d={MARK.orbit} />
-      </g>
+      {parcel ? (
+        <g data-parcel="front" visibility="hidden">
+          <KraftShape />
+        </g>
+      ) : null}
     </>
   );
 }
@@ -51,7 +100,7 @@ const TONES = {
 export type LogoTone = keyof typeof TONES;
 
 /** The icon alone. Never below 24px (guidelines page 7). */
-export function Mark({ tone = "auto", sweep, className, style, title }: { tone?: LogoTone; sweep?: boolean; className?: string; style?: CSSProperties; title?: string }) {
+export function Mark({ tone = "auto", sweep, className, style, title }: { tone?: LogoTone; sweep?: "js" | "css"; className?: string; style?: CSSProperties; title?: string }) {
   return (
     <svg viewBox={MARK_VIEWBOX} className={className} style={{ overflow: "visible", ...style }} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       <MarkParts {...TONES[tone]} sweep={sweep} />
@@ -70,13 +119,15 @@ export function Logo({
   tone = "auto",
   title,
   sweep,
+  parcel,
   className,
   style,
 }: {
   layout?: keyof typeof LAYOUTS;
   tone?: LogoTone;
   title?: string;
-  sweep?: boolean;
+  sweep?: "js" | "css";
+  parcel?: boolean;
   className?: string;
   style?: CSSProperties;
 }): ReactNode {
@@ -97,7 +148,7 @@ export function Logo({
         ))}
       </g>
       <g transform={l.mark}>
-        <MarkParts {...c} sweep={sweep} />
+        <MarkParts {...c} sweep={sweep} parcel={parcel} />
       </g>
     </svg>
   );

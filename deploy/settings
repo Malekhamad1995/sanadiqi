@@ -1,0 +1,10 @@
+# إعدادات النشر. كل مشروع إله اسم وعنوان مختلف
+SERVER=169.58.160.5
+NAME=sanadiqi
+DOMAIN=sanadiqi.darjo.store
+# المنفذ اللي بيسمع عليه الموقع جوّا صندوقه
+PORT=3000
+# مجلدات ما بدنا نرفعها (مفصولة بمسافة، من جذر المشروع)
+SKIP="Sanadiqi?Brand?Kit Sanadiqi?Brand?Guidelines.pdf"
+# no = عنوان تجربة، وما بيظهر بجوجل. yes = يظهر
+INDEX=no

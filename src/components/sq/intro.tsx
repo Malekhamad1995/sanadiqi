@@ -12,7 +12,7 @@ export function Intro() {
       <div className="sheet bg-green">
         <div className="pattern-green absolute inset-0 opacity-70" />
         <div className="absolute inset-x-0 top-0 flex h-[100svh] items-center justify-center">
-          <Logo layout="vertical" tone="reverse" sweep className="mk-build w-[min(72vw,400px)]" style={{ ["--mk-delay" as string]: "0.15s" }} />
+          <Logo layout="vertical" tone="reverse" sweep="css" className="mk-build w-[min(72vw,400px)]" style={{ ["--mk-delay" as string]: "0.15s" }} />
         </div>
       </div>
     </div>

@@ -10,6 +10,7 @@ import { CONTACT, NAV_ITEMS, socialLinks, storeLink, type Dict, type Locale } fr
 import { KraftBox } from "./box";
 import { Logo, Mark } from "./logo";
 import { ensureGsap, prefersReducedMotion } from "./motion";
+import { createOrbit } from "./orbit-motion";
 import { ThemeToggle, restoreTheme } from "./theme-toggle";
 
 /** Smooth wheel scrolling (Lenis) driven by GSAP's ticker, plus reveal-on-scroll for [data-reveal]. */
@@ -137,6 +138,32 @@ export function ShopButton({
   );
 }
 
+/** The header's logo: every ten seconds a parcel flies around it and draws its orbit again. */
+function HeaderLogo() {
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const svg = box.current?.querySelector("svg");
+    if (!svg || prefersReducedMotion()) return;
+    const { gsap } = ensureGsap();
+    const orbit = createOrbit(svg, gsap, 0.24);
+    // runs while the hero's logo is resting, so the two never move at the same moment
+    const loop = gsap.timeline({ repeat: -1, delay: (document.documentElement.classList.contains("intro") ? 2.55 : 0) + 4.7 });
+    orbit.wipe(loop, 0, 1.2);
+    orbit.draw(loop, 1.3, 2.7);
+    loop.to({}, { duration: 5.8 }); // ten seconds in all
+    return () => {
+      loop.kill();
+      orbit.reset();
+    };
+  }, []);
+  return (
+    <span ref={box} className="block">
+      {/* 180px is the horizontal logo's minimum on screen */}
+      <Logo sweep="js" parcel className="block h-auto w-[180px] md:w-[212px]" />
+    </span>
+  );
+}
+
 const pathFor = (lang: Locale, href: string) => `/${lang}${href}`;
 
 export function Header({ t, lang }: { t: Dict; lang: Locale }) {
@@ -175,9 +202,8 @@ export function Header({ t, lang }: { t: Dict; lang: Locale }) {
         {t.skip}
       </a>
       <div className="mx-auto flex h-20 max-w-7xl items-center gap-2 px-3 sm:px-5 md:gap-4 md:px-8">
-        <Link href={`/${lang}`} className="group shrink-0 rounded-lg" aria-label={`${t.name}: ${t.nav.home}`}>
-          {/* 180px is the horizontal logo's minimum on screen; hovering sweeps the orbit once */}
-          <Logo sweep className="mk-hover block h-auto w-[180px] md:w-[212px]" />
+        <Link href={`/${lang}`} className="shrink-0 rounded-lg" aria-label={`${t.name}: ${t.nav.home}`}>
+          <HeaderLogo />
         </Link>
 
         <nav aria-label={t.menu} className="ms-6 hidden items-center gap-1 lg:flex">

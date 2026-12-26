@@ -51,7 +51,7 @@ export function LogoStory({ t }: { t: Dict }) {
       <div className="mt-12 grid gap-5 lg:grid-cols-[1.15fr_2fr]">
         <div ref={card} className="flex min-h-[300px] items-center justify-center rounded-3xl bg-surface p-12 shadow-card">
           <div className={`w-full max-w-[320px] ${play ? "mk-build" : "opacity-0 [html:not(.js)_&]:opacity-100"}`}>
-            <Mark sweep title={t.name} className="w-full" />
+            <Mark sweep="css" title={t.name} className="w-full" />
           </div>
         </div>
         <ul className="grid gap-5 sm:grid-cols-3">

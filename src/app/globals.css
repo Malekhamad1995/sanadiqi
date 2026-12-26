@@ -277,19 +277,21 @@ html[lang="ar"] .split-word {
 /* ------------------------------------------------------------------ the logo, in motion
  * The box closes face by face, then the orbit is swept around it. Every part ends exactly
  * where the brand kit puts it, so the resting logo is always the untouched artwork.
- * --mk-delay starts it later; .mk-build builds all of it, .mk-orbit only sweeps the orbit.
+ * .mk-build builds all of it in CSS (--mk-delay starts it later); the hero and the header use orbit-motion.ts.
  */
-.mk-sweep { stroke-dasharray: 1.02 3; }
-@keyframes mk-sweep { from { stroke-dashoffset: 1.06; } to { stroke-dashoffset: 0; } }
+@property --p { syntax: "<number>"; inherits: true; initial-value: 1; }
+/* One stroke of the script-free pen (logo.tsx, Ring). 1.25: how far the tip runs, 0.2: the length of its fine point. */
+.mk-nib {
+  stroke-dasharray: calc(clamp(0, var(--p) * 1.25 - var(--late) - var(--a) * 0.2, 1.004) * 1px) 9px;
+}
+@keyframes mk-draw { from { --p: 0; } to { --p: 1; } }
 @keyframes mk-top { from { opacity: 0; transform: translateY(-190px); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes mk-left { from { opacity: 0; transform: translate(-170px, 98px); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes mk-right { from { opacity: 0; transform: translate(170px, 98px); } 45% { opacity: 1; } to { opacity: 1; transform: none; } }
 .mk-build .mk-left { animation: mk-left 0.7s calc(var(--mk-delay, 0s)) cubic-bezier(0.2, 0.9, 0.25, 1) both; }
 .mk-build .mk-right { animation: mk-right 0.7s calc(var(--mk-delay, 0s) + 0.1s) cubic-bezier(0.2, 0.9, 0.25, 1) both; }
 .mk-build .mk-top { animation: mk-top 0.6s calc(var(--mk-delay, 0s) + 0.35s) cubic-bezier(0.3, 1.35, 0.5, 1) both; }
-.mk-build .mk-sweep { animation: mk-sweep 1s calc(var(--mk-delay, 0s) + 0.75s) cubic-bezier(0.5, 0, 0.15, 1) both; }
-.mk-orbit .mk-sweep { animation: mk-sweep 1.1s var(--mk-delay, 0s) cubic-bezier(0.5, 0, 0.15, 1) both; }
-.group:hover .mk-hover .mk-sweep { animation: mk-sweep 0.9s cubic-bezier(0.5, 0, 0.15, 1) both; }
+.mk-build .mk-ring { animation: mk-draw 1.5s calc(var(--mk-delay, 0s) + 0.65s) cubic-bezier(0.45, 0.05, 0.35, 1) both; }
 
 @keyframes wd-rise { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
 @keyframes wd-dot { from { opacity: 0; transform: translateY(-60px); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }

@@ -1,0 +1,18 @@
+__DOMAIN__ {
+	encode zstd gzip
+	__ROBOTS__
+	header >Strict-Transport-Security "max-age=31536000"
+	header >X-Content-Type-Options "nosniff"
+	header >Referrer-Policy "strict-origin-when-cross-origin"
+	header >Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+	header -Server
+	header -Via
+	header -X-Powered-By
+	request_body {
+		max_size 5MB
+	}
+	# ملفات بيدوّر عليها المخترقون دايمًا
+	@probe path_regexp (?i)(^/\.(env|git|svn|hg|aws|ssh|vscode|idea|ds_store|ht)|\.(php|asp|aspx|jsp|cgi|sql|bak|env)$|^/(wp-|phpmyadmin|cgi-bin|vendor/))
+	respond @probe 404
+	reverse_proxy site-__NAME__:__PORT__
+}

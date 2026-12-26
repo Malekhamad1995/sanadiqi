@@ -1,0 +1,18 @@
+services:
+  web:
+    image: "site-${NAME:?}:live"
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    # بدون أي صلاحيات إضافية: لو انخترق الموقع ما بيقدر يطلع برا صندوقه
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 256
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:${PORT:?}/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 10s
+      retries: 12
+    networks: { web: { aliases: ["site-${NAME}"] } }
+networks: { web: { external: true } }

@@ -4,19 +4,19 @@ import { useEffect, useRef } from "react";
 import { ChevronDown, CreditCard, RefreshCcw, Truck } from "lucide-react";
 
 import type { Dict, Locale } from "@/content/site";
-import { KraftShape } from "./box";
 import { ShopButton, scrollToId } from "./chrome";
 import { MARK_VIEWBOX } from "./brand-art";
-import { Mark, MarkParts, ORBIT, orbitPoint } from "./logo";
+import { Mark, MarkParts } from "./logo";
 import { ensureGsap, prefersReducedMotion } from "./motion";
+import { createOrbit } from "./orbit-motion";
 
 /** Seconds until the opening curtain has lifted (0 when it is not showing). */
 const boot = () => (document.documentElement.classList.contains("intro") ? 2.55 : 0);
 
 /**
- * The logo tells its own story: the box closes, a kraft parcel leaves from the front and flies
- * around it, and the orbit is drawn in its wake. The finished logo then rests untouched,
- * and every few seconds another parcel goes out for delivery.
+ * The logo tells its own story: the box closes, then a kraft parcel leaves from the front and
+ * flies around it, and the orbit is drawn in its wake. It rests as the untouched logo,
+ * and every ten seconds the line runs out and the next parcel draws it again.
  */
 function LogoStage({ label }: { label: string }) {
   const svg = useRef<SVGSVGElement>(null);
@@ -25,73 +25,43 @@ function LogoStage({ label }: { label: string }) {
     const el = svg.current;
     if (!el) return;
     const { gsap } = ensureGsap();
-    const q = <T extends Element>(s: string) => el.querySelector<T>(s)!;
-    const [left, right, top, sweep] = [q(".mk-left"), q(".mk-right"), q(".mk-top"), q(".mk-sweep")];
-    const back = q<SVGGElement>("[data-back]");
-    const front = q<SVGGElement>("[data-front]");
-    const cube = [left, right, top];
-
-    // `size` lets the parcel pop in and out; `turn` is the share of the lap already flown
-    const fly = { turn: 0, size: 0 };
-    const place = () => {
-      const p = orbitPoint(ORBIT.start + fly.turn * 360);
-      const s = 0.15 * (1 + 0.22 * p.depth) * fly.size;
-      const m = `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) scale(${Math.max(s, 0.0001).toFixed(4)}) translate(-224 -233)`;
-      front.setAttribute("transform", m);
-      back.setAttribute("transform", m);
-      front.style.visibility = p.behind || fly.size === 0 ? "hidden" : "visible";
-      back.style.visibility = p.behind && fly.size > 0 ? "visible" : "hidden";
-    };
-    place();
     gsap.set(el, { opacity: 1, animation: "none" });
     if (prefersReducedMotion()) return;
+    const [left, right, top] = [".mk-left", ".mk-right", ".mk-top"].map((s) => el.querySelector<SVGPathElement>(s)!);
+    const cube = [left, right, top];
+    const orbit = createOrbit(el, gsap, 0.15);
 
-    const lap = (tl: gsap.core.Timeline, at: string | number, dur: number) =>
-      tl
-        .set(fly, { turn: 0, size: 0 }, at)
-        .to(fly, { size: 1, duration: 0.35, ease: "back.out(2)", onUpdate: place }, at)
-        .to(fly, { turn: 1, duration: dur, ease: "power1.inOut", onUpdate: place }, "<0.15")
-        .to(fly, { size: 0, duration: 0.3, ease: "back.in(2)", onUpdate: place }, ">-0.12");
+    const loop = gsap.timeline({ paused: true, repeat: -1 });
+    orbit.wipe(loop, 5.3, 1.3);
+    orbit.draw(loop, 6.7, 3.1); // ends at 10
 
-    const idle = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 2.6 });
-    lap(idle, 0, 3.4);
-
-    const intro = gsap.timeline({ delay: boot(), onComplete: () => void idle.play() });
+    const intro = gsap.timeline({ delay: boot(), onComplete: () => void loop.play(0) });
+    orbit.clear();
     intro
-      .set(sweep, { strokeDashoffset: 1.06 })
-      .from(left, { x: -210, y: 121, opacity: 0, duration: 0.85, ease: "power4.out" }, 0.1)
-      .from(right, { x: 210, y: 121, opacity: 0, duration: 0.85, ease: "power4.out" }, 0.2)
-      .from(top, { y: -260, opacity: 0, duration: 0.7, ease: "power3.in" }, 0.5)
-      // the lid lands and the whole box takes the weight
-      .to(cube, { y: 9, duration: 0.09, ease: "power2.out" }, 1.2)
-      .to(cube, { y: 0, duration: 0.6, ease: "elastic.out(1.1, 0.45)" }, 1.29);
-    lap(intro, 1.45, 1.9);
-    intro.fromTo(sweep, { strokeDashoffset: 1.06 }, { strokeDashoffset: 0, duration: 1.9, ease: "power1.inOut" }, 1.6);
+      .from(left, { x: -120, y: 69, opacity: 0, duration: 1, ease: "power3.out" }, 0.1)
+      .from(right, { x: 120, y: 69, opacity: 0, duration: 1, ease: "power3.out" }, 0.2)
+      .from(top, { y: -150, opacity: 0, duration: 0.9, ease: "power3.out" }, 0.45);
+    orbit.draw(intro, 1.15, 3.1);
 
     // no need to animate what nobody sees
     const io = new IntersectionObserver(([e]) => {
       if (intro.progress() < 1) return;
-      if (e.isIntersecting) idle.play();
-      else idle.pause();
+      if (e.isIntersecting) loop.play();
+      else loop.pause();
     });
     io.observe(el);
     return () => {
       io.disconnect();
       intro.kill();
-      idle.kill();
-      gsap.set([...cube, sweep], { clearProps: "all" });
+      loop.kill();
+      orbit.reset();
+      gsap.set(cube, { clearProps: "all" });
     };
   }, []);
 
   return (
     <svg ref={svg} data-hero-mark viewBox={MARK_VIEWBOX} className="block h-auto w-full overflow-visible" role="img" aria-label={label}>
-      <g data-back style={{ visibility: "hidden" }}>
-        <KraftShape />
-      </g>
-      <MarkParts sweep />
-      <g data-front style={{ visibility: "hidden" }}>
-        <KraftShape />
-      </g>
+      <MarkParts sweep="js" parcel />
     </svg>
   );
 }
