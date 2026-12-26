@@ -29,28 +29,26 @@ export const POLICY = {
   returnDays: 7,
 };
 
-/** Brand colours, as approved in the identity. */
+/** Brand colours, exactly as in "Sanadiqi Brand Kit/08 Colors". The CSS tokens are in src/app/globals.css. */
 export const BRAND = {
-  teal: "#0F4C5C",
-  orange: "#E36414",
-  orangeDark: "#B84E0C",
-  orangeLight: "#F4A261",
-  cream: "#FFF7ED",
-  blueLight: "#CDE5E4",
-  ink: "#14252B",
+  green: "#176449",
+  orange: "#F17B27",
+  cream: "#F6F0E7",
+  forest: "#0E3B2B",
+  charcoal: "#2B2B2B",
+  white: "#FFFFFF",
 };
 
-export type BoxTone = "teal" | "orange" | "sand";
 export type StageId = "browse" | "checkout" | "pack" | "road" | "door" | "exchange";
 
 /** CONFIRM: product sections and their store links (path is appended to STORE_URL). */
-export const CATEGORIES: { id: string; path: string; tone: BoxTone; ar: string; en: string; arNote: string; enNote: string }[] = [
-  { id: "home", path: "/collections/home", tone: "teal", ar: "البيت والمطبخ", en: "Home & kitchen", arNote: "كل ما يحتاجه بيتك", enNote: "Everything your home needs" },
-  { id: "care", path: "/collections/care", tone: "orange", ar: "العناية والجمال", en: "Care & beauty", arNote: "لك ولإطلالتك", enNote: "For you and your look" },
-  { id: "kids", path: "/collections/kids", tone: "sand", ar: "الأطفال والألعاب", en: "Kids & toys", arNote: "فرحة الصغار", enNote: "Joy for the little ones" },
-  { id: "gifts", path: "/collections/gifts", tone: "orange", ar: "الهدايا والمناسبات", en: "Gifts & occasions", arNote: "صندوق يفرّح من تحب", enNote: "A box for someone you love" },
-  { id: "tech", path: "/collections/electronics", tone: "teal", ar: "الإلكترونيات والإكسسوارات", en: "Electronics & accessories", arNote: "أجهزة وإضافات يومية", enNote: "Everyday gadgets and add-ons" },
-  { id: "pantry", path: "/collections/pantry", tone: "sand", ar: "المواد الغذائية والسناكات", en: "Pantry & snacks", arNote: "لمطبخك ولسهراتك", enNote: "For your kitchen and nights in" },
+export const CATEGORIES: { id: string; path: string; ar: string; en: string; arNote: string; enNote: string }[] = [
+  { id: "home", path: "/collections/home", ar: "البيت والمطبخ", en: "Home & kitchen", arNote: "كل ما يحتاجه بيتك", enNote: "Everything your home needs" },
+  { id: "care", path: "/collections/care", ar: "العناية والجمال", en: "Care & beauty", arNote: "لك ولإطلالتك", enNote: "For you and your look" },
+  { id: "kids", path: "/collections/kids", ar: "الأطفال والألعاب", en: "Kids & toys", arNote: "فرحة الصغار", enNote: "Joy for the little ones" },
+  { id: "gifts", path: "/collections/gifts", ar: "الهدايا والمناسبات", en: "Gifts & occasions", arNote: "صندوق يفرّح من تحب", enNote: "A box for someone you love" },
+  { id: "tech", path: "/collections/electronics", ar: "الإلكترونيات والإكسسوارات", en: "Electronics & accessories", arNote: "أجهزة وإضافات يومية", enNote: "Everyday gadgets and add-ons" },
+  { id: "pantry", path: "/collections/pantry", ar: "المواد الغذائية والسناكات", en: "Pantry & snacks", arNote: "لمطبخك ولسهراتك", enNote: "For your kitchen and nights in" },
 ];
 
 export const storeLink = (path = "") => `${STORE_URL.replace(/\/$/, "")}${path}`;
@@ -64,12 +62,13 @@ const ar = {
   skip: "تخطَّ إلى المحتوى",
   menu: "القائمة",
   close: "إغلاق",
+  theme: { toDark: "الوضع الداكن", toLight: "الوضع الفاتح" },
   home: {
     kicker: "متجرك الإلكتروني",
-    title: "صناديقي.. فرحتك بصندوق",
-    titleA: "صناديقي..",
-    titleB: "فرحتك بصندوق",
-    sub: "كل ما تحتاجه في مكان واحد، يصلك إلى بابك.",
+    title: "كل اللي بتحتاجه بصندوق واحد",
+    titleA: "كل اللي بتحتاجه",
+    titleB: "بصندوق واحد",
+    sub: "تسوّق بسهولة، واحنا بنوصّلك طلبك لباب البيت.",
     secondary: "كيف نوصلك؟",
     chips: ["توصيل لباب البيت", "دفع مريح", "استبدال سهل"],
     catsKicker: "أقسام المتجر",
@@ -123,11 +122,19 @@ const ar = {
       "بدأت صناديقي بفكرة بسيطة: أن يكون التسوّق أسهل، وأن يصل الطلب كما تتوقعه، وأن يكون الاستبدال بلا تعقيد.",
       "نختار منتجاتنا بعناية، ونجهّز كل طلب كأنه هدية، ونبقى قريبين منك قبل الطلب وبعده.",
     ],
-    valuesTitle: "ما نعدك به",
+    valuesTitle: "موثوق، سريع، قريب",
+    /* The three brand values and the logo story come from the brand guidelines (pages 3 and 4). */
     values: [
-      { title: "مكان واحد", text: "أقسام متنوعة تغنيك عن التنقل بين المتاجر." },
-      { title: "إلى بابك", text: "نوصل الطلب إلى عنوانك." },
-      { title: "قريبون منك", text: "نرد على أسئلتك ونساعدك في الاستبدال والإرجاع." },
+      { title: "موثوق", text: "كل طلب نتعامل معه بعناية، من لحظة الدفع حتى التسليم." },
+      { title: "سريع", text: "تسوّق سلس وسريع، وتوصيل على الموعد." },
+      { title: "قريب", text: "علامة بسيطة ودافئة، تحكي لغة زبائنها." },
+    ],
+    logoKicker: "قصة الشعار",
+    logoTitle: "ثلاث أفكار بشكل واحد بسيط",
+    logoIdeas: [
+      { id: "box", title: "الصندوق", text: "صندوق بزاوية ثلاثية الأبعاد: الطرد الذي يصير إليه كل طلب." },
+      { id: "s", title: "حرف الـ S", text: "وجوه الصندوق مقصوصة لترسم أول حرف من Sanadiqi." },
+      { id: "orbit", title: "المدار", text: "مدار متحرّك يرمز للسرعة والوصول والتوصيل." },
     ],
   },
   contact: {
@@ -168,12 +175,13 @@ const en: Dict = {
   skip: "Skip to content",
   menu: "Menu",
   close: "Close",
+  theme: { toDark: "Dark mode", toLight: "Light mode" },
   home: {
     kicker: "Your online store",
-    title: "Sanadiqi. Joy in a box.",
-    titleA: "Sanadiqi.",
-    titleB: "Joy in a box.",
-    sub: "Everything you need in one place, delivered to your door.",
+    title: "Everything you need, in one box",
+    titleA: "Everything you need,",
+    titleB: "in one box",
+    sub: "Shop with ease, and we'll bring your order to your door.",
     secondary: "How we deliver",
     chips: ["Delivered to your door", "Easy payment", "Simple exchanges"],
     catsKicker: "Store sections",
@@ -227,11 +235,18 @@ const en: Dict = {
       "Sanadiqi started with a simple idea: shopping should be easy, orders should arrive as you expect, and exchanges should be painless.",
       "We choose our products carefully, pack every order like a gift, and stay close to you before and after you order.",
     ],
-    valuesTitle: "What we promise",
+    valuesTitle: "Reliable, fast, friendly",
     values: [
-      { title: "One place", text: "Many sections, so you do not have to go from store to store." },
-      { title: "To your door", text: "We deliver your order to your address." },
-      { title: "Close to you", text: "We answer your questions and help with exchanges and returns." },
+      { title: "Reliable", text: "Every order handled with care, from checkout to delivery." },
+      { title: "Fast", text: "Quick, smooth shopping and on-time delivery." },
+      { title: "Friendly", text: "A warm, simple brand that speaks the customer's language." },
+    ],
+    logoKicker: "The logo",
+    logoTitle: "Three ideas, one simple symbol",
+    logoIdeas: [
+      { id: "box", title: "The box", text: "An isometric box: the parcel every order becomes." },
+      { id: "s", title: "The letter S", text: "Its faces are cut to draw the S of Sanadiqi." },
+      { id: "orbit", title: "The orbit", text: "A moving orbit for speed, reach and delivery." },
     ],
   },
   contact: {

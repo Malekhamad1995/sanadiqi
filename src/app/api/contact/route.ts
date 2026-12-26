@@ -41,10 +41,10 @@ export async function POST(request: Request) {
     ["البريد / E-mail", email],
     ["الهاتف / Phone", phone || "—"],
   ];
-  const html = `<div dir="${lang === "ar" ? "rtl" : "ltr"}" style="font-family:Tahoma,Arial,sans-serif;color:#14252B;line-height:1.7">
-<h2 style="color:#0F4C5C;margin:0 0 12px">${esc(subject)}</h2>
-<table style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="padding:4px 0;color:#3f5157;padding-inline-end:16px">${k}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>
-<p style="white-space:pre-wrap;background:#FFF7ED;border:1px solid #CDE5E4;border-radius:10px;padding:14px;margin-top:14px">${esc(message)}</p>
+  const html = `<div dir="${lang === "ar" ? "rtl" : "ltr"}" style="font-family:Tahoma,Arial,sans-serif;color:#2B2B2B;line-height:1.7">
+<h2 style="color:#176449;margin:0 0 12px">${esc(subject)}</h2>
+<table style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="padding:4px 0;color:#45836D;padding-inline-end:16px">${k}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>
+<p style="white-space:pre-wrap;background:#F6F0E7;border:1px solid #D1E0DB;border-radius:10px;padding:14px;margin-top:14px">${esc(message)}</p>
 </div>`;
 
   try {

@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 
 import { ContactContent } from "@/components/sq/pages";
 import { dict, isLocale } from "@/content/site";
+import { breadcrumbJsonLd, jsonLdProps, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const t = dict[lang];
-  return { title: `${t.nav.contact} | ${t.name}`, description: t.contact.lead, alternates: { languages: { ar: "/ar/contact", en: "/en/contact" } } };
+  return pageMetadata({ lang, path: "/contact" });
 }
 
 export default async function Contact({ params }: PageProps<"/[lang]/contact">) {
@@ -16,6 +16,7 @@ export default async function Contact({ params }: PageProps<"/[lang]/contact">) 
   if (!isLocale(lang)) notFound();
   return (
     <main id="main">
+      <script {...jsonLdProps(breadcrumbJsonLd(lang, "/contact", dict[lang].nav.contact))} />
       <ContactContent t={dict[lang]} lang={lang} />
     </main>
   );

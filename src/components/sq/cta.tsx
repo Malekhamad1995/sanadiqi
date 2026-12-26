@@ -2,57 +2,59 @@
 
 import { useRef } from "react";
 
-import type { BoxTone, Dict, Locale } from "@/content/site";
-import { IsoBox } from "./box";
+import type { Dict, Locale } from "@/content/site";
+import { KraftBox } from "./box";
 import { ShopButton } from "./chrome";
 import { useGsap } from "./motion";
 import { SplitWords } from "./split-words";
 
-const TOWER: { x: number; y: number; tone: BoxTone }[] = [
-  { x: 0, y: 0, tone: "teal" },
-  { x: 1, y: 0, tone: "sand" },
-  { x: 2, y: 0, tone: "teal" },
-  { x: 0.5, y: 1, tone: "orange" },
-  { x: 1.5, y: 1, tone: "teal" },
-  { x: 1, y: 2, tone: "sand" },
+/** The pyramid: x and y in box steps, bottom row first. */
+const TOWER = [
+  { x: 0, y: 0 },
+  { x: 1, y: 0 },
+  { x: 2, y: 0 },
+  { x: 0.5, y: 1 },
+  { x: 1.5, y: 1 },
+  { x: 1, y: 2 },
 ];
+/** One step across, in % of the tower's width, and one step up, in % of its height. */
+const W = 100 / 3;
 
-/** The closing band: orange, a pyramid of boxes that drops in and bounces, and one more Shop now. */
+/** The closing band: orange, a cream disc, and a pyramid of kraft boxes that drops in and settles. */
 export function CtaBand({ t, lang }: { t: Dict; lang: Locale }) {
   const root = useRef<HTMLElement>(null);
   const h = t.home;
   useGsap(root, ({ gsap, reduced }) => {
     if (reduced) return;
     gsap.from("[data-tower] > *", {
-      y: -320,
+      y: -420,
       opacity: 0,
       ease: "bounce.out",
-      duration: 1,
-      stagger: { each: 0.12, from: "end" },
-      scrollTrigger: { trigger: root.current, start: "top 65%" },
+      duration: 1.05,
+      stagger: 0.12,
+      scrollTrigger: { trigger: root.current, start: "top 60%" },
     });
+    gsap.from("[data-disc]", { scale: 0.6, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
     gsap.from("h2 [data-word]", { yPercent: 115, duration: 1, stagger: 0.05, ease: "power4.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
   });
 
   return (
-    <section ref={root} className="relative overflow-hidden bg-orange px-5 py-24 md:px-8 md:py-28">
-      <div aria-hidden className="absolute inset-0 opacity-25 [background-image:radial-gradient(circle_at_20%_20%,#fff7ed_0_2px,transparent_3px)] [background-size:26px_26px]" />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 md:grid-cols-2">
-        <div>
-          <h2 className="heading text-[clamp(2.6rem,6vw,4.4rem)] text-cream">
+    <section ref={root} className="relative overflow-hidden bg-orange px-5 md:px-8">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-x-12 md:grid-cols-2">
+        <div className="pb-4 pt-20 md:py-28">
+          <h2 className="heading text-[clamp(2.6rem,5.6vw,4.4rem)] text-white">
             <SplitWords text={h.ctaTitle} />
           </h2>
-          {/* Large bold cream on orange meets the 3:1 contrast for large text. */}
-          <p className="mt-5 max-w-md text-xl font-bold leading-relaxed text-cream">{h.ctaText}</p>
+          <p className="mt-5 max-w-md text-xl font-semibold leading-relaxed text-forest">{h.ctaText}</p>
           <div className="mt-9">
-            <ShopButton t={t} lang={lang} size="lg" tone="teal" />
+            <ShopButton t={t} lang={lang} size="lg" tone="green" />
           </div>
         </div>
-        <div className="relative mx-auto h-[318px] w-[318px] scale-90 sm:scale-100" aria-hidden>
-          <div data-tower className="absolute inset-0">
-            {/* the logo's own spacing: 86.7 units across, 84.4 up */}
+        <div className="relative mx-auto mt-10 w-full max-w-[400px] self-end sm:max-w-[440px]" aria-hidden>
+          <div data-disc className="absolute left-1/2 top-[8%] aspect-square w-[128%] -translate-x-1/2 rounded-full bg-cream" />
+          <div data-tower className="relative mx-auto aspect-[1/1.02] w-full">
             {TOWER.map((b, i) => (
-              <IsoBox key={i} tone={b.tone} className="absolute h-[109px] w-[104px]" style={{ left: `${b.x * 107}px`, bottom: `${b.y * 104.5}px`, zIndex: b.y * 10 + i }} />
+              <KraftBox key={i} print="mark" className="absolute" style={{ width: `${W * 0.97}%`, left: `${b.x * W + 0.5}%`, bottom: `${6 + b.y * 28.5}%`, zIndex: b.y * 10 + i }} />
             ))}
           </div>
         </div>

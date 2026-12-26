@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { LegalContent } from "@/components/sq/pages";
 import { PRIVACY } from "@/content/legal";
 import { dict, isLocale } from "@/content/site";
+import { breadcrumbJsonLd, jsonLdProps, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/privacy">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  return { title: `${PRIVACY[lang].title} | ${dict[lang].name}`, description: PRIVACY[lang].lead, alternates: { languages: { ar: "/ar/privacy", en: "/en/privacy" } } };
+  return pageMetadata({ lang, path: "/privacy" });
 }
 
 export default async function Privacy({ params }: PageProps<"/[lang]/privacy">) {
@@ -16,6 +17,7 @@ export default async function Privacy({ params }: PageProps<"/[lang]/privacy">) 
   if (!isLocale(lang)) notFound();
   return (
     <main id="main">
+      <script {...jsonLdProps(breadcrumbJsonLd(lang, "/privacy", PRIVACY[lang].title))} />
       <LegalContent t={dict[lang]} doc={PRIVACY[lang]} />
     </main>
   );

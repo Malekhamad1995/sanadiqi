@@ -42,16 +42,20 @@ export function ContactForm({ t, lang }: { t: Dict; lang: Locale }) {
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="mt-6 flex animate-[pop_.5s_ease-out_both] items-start gap-3 rounded-2xl bg-blue-light/50 p-5 text-lg font-bold text-teal">
-        <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-orange-dark" aria-hidden />
+      <div role="status" className="mt-6 flex animate-[pop_.5s_ease-out_both] items-start gap-3 rounded-xl bg-tint p-5 text-lg font-bold text-title">
+        <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-orange" aria-hidden />
         {c.sent}
       </div>
     );
   }
 
+  // The site-wide focus outline is replaced here by the border and the soft ring.
   const field =
-    "mt-1.5 w-full rounded-2xl border-2 border-blue-light bg-cream/50 px-4 text-lg text-ink transition-[border-color,box-shadow] placeholder:text-ink-soft/60 focus:border-teal focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-light/60";
-  const label = "block text-[0.98rem] font-extrabold text-teal";
+    "mt-2 w-full rounded-xl border-2 bg-page/50 px-4 text-lg text-ink transition-[border-color,box-shadow,background-color] focus:!rounded-xl focus:!outline-none focus:ring-4";
+  const ok = "border-line hover:border-title/30 focus:border-green focus:ring-green/15 dark:border-title/25 dark:focus:border-orange dark:focus:ring-orange/25";
+  const bad = "border-danger focus:ring-danger/20";
+  const label = "block text-base font-bold text-title";
+  const error = "mt-2 text-sm font-bold text-danger";
 
   return (
     <form onSubmit={onSubmit} noValidate className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -59,11 +63,11 @@ export function ContactForm({ t, lang }: { t: Dict; lang: Locale }) {
         <label htmlFor="cf-name" className={label}>
           {c.fields.name}
         </label>
-        <input id="cf-name" name="name" autoComplete="name" className={`${field} h-13 py-3`} />
+        <input id="cf-name" name="name" autoComplete="name" className={`${field} ${ok} h-13 py-3`} />
       </div>
       <div>
         <label htmlFor="cf-email" className={label}>
-          {c.fields.email} <span className="font-bold text-orange-dark">*</span>
+          {c.fields.email} <span className="text-danger">*</span>
         </label>
         <input
           id="cf-email"
@@ -74,10 +78,10 @@ export function ContactForm({ t, lang }: { t: Dict; lang: Locale }) {
           required
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? "cf-email-err" : undefined}
-          className={`${field} h-13 py-3 ${errors.email ? "!border-orange-dark" : ""}`}
+          className={`${field} h-13 py-3 ${errors.email ? bad : ok}`}
         />
         {errors.email && (
-          <p id="cf-email-err" className="mt-1.5 text-sm font-bold text-orange-dark">
+          <p id="cf-email-err" className={error}>
             {errors.email}
           </p>
         )}
@@ -86,11 +90,11 @@ export function ContactForm({ t, lang }: { t: Dict; lang: Locale }) {
         <label htmlFor="cf-phone" className={label}>
           {c.fields.phone}
         </label>
-        <input id="cf-phone" name="phone" type="tel" dir="ltr" autoComplete="tel" className={`${field} h-13 py-3`} />
+        <input id="cf-phone" name="phone" type="tel" dir="ltr" autoComplete="tel" className={`${field} ${ok} h-13 py-3`} />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="cf-message" className={label}>
-          {c.fields.message} <span className="font-bold text-orange-dark">*</span>
+          {c.fields.message} <span className="text-danger">*</span>
         </label>
         <textarea
           id="cf-message"
@@ -99,10 +103,10 @@ export function ContactForm({ t, lang }: { t: Dict; lang: Locale }) {
           required
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? "cf-message-err" : undefined}
-          className={`${field} py-3 ${errors.message ? "!border-orange-dark" : ""}`}
+          className={`${field} py-3 ${errors.message ? bad : ok}`}
         />
         {errors.message && (
-          <p id="cf-message-err" className="mt-1.5 text-sm font-bold text-orange-dark">
+          <p id="cf-message-err" className={error}>
             {errors.message}
           </p>
         )}
@@ -112,12 +116,12 @@ export function ContactForm({ t, lang }: { t: Dict; lang: Locale }) {
         <button
           type="submit"
           disabled={state.status === "sending"}
-          className="inline-flex h-14 items-center justify-center rounded-2xl bg-teal px-8 text-lg font-extrabold text-cream shadow-[0_12px_24px_-12px_rgb(15_76_92/0.8)] transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-teal-3 disabled:opacity-60"
+          className="inline-flex h-14 items-center justify-center rounded-xl bg-green px-10 text-lg font-bold text-white transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-forest focus-visible:!rounded-xl active:translate-y-0 disabled:pointer-events-none disabled:opacity-60 dark:bg-orange dark:hover:bg-orange-deep"
         >
           {state.status === "sending" ? c.sending : c.send}
         </button>
         {state.status === "error" && (
-          <p role="alert" className="font-bold text-orange-dark">
+          <p role="alert" className="font-bold text-danger">
             {state.message}
           </p>
         )}

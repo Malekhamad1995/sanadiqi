@@ -23,10 +23,19 @@ npm run check   # lint + types + production build
 
 ## Identity
 
-Colours, fonts and logo follow the approved identity:
-`#0F4C5C` primary · `#E36414` Shop button with dark text · `#B84E0C` orange text on light ·
-`#F4A261` orange text on dark · `#FFF7ED` backgrounds · `#CDE5E4` borders and secondary text on dark · `#14252B` text.
-Cairo (Arabic) and Geom (Latin), self-hosted in `public/fonts`. Logo files in `public/brand` (from `sanadiqi-geom-logo-kit.zip`).
+Follows `Sanadiqi Brand Guidelines.pdf` and `Sanadiqi Brand Kit/` (v1.0, December 2026):
+
+- **Colours:** `#176449` green · `#F17B27` orange · `#F6F0E7` cream · `#0E3B2B` deep forest · `#2B2B2B` charcoal · white. Tokens are at the top of `src/app/globals.css`.
+- **Light and dark:** the page follows the device until the visitor uses the switch in the header. Dark uses deep forest and green, and the logo changes to its official reverse version.
+- **Fonts:** Cairo (Arabic) and Montserrat (Latin), self-hosted in `public/fonts`.
+- **Logo:** `src/components/sq/logo.tsx` draws the kit's own outlines (`brand-art.ts`, generated from the kit SVGs). Animations always end on the untouched artwork. Don't stretch, rotate, recolour or retype it. Minimum widths: 180px horizontal, 120px vertical, 24px icon.
+- **Kraft box, orange tape and pattern:** `box.tsx`, `PackingTape` in `hero.tsx`, `public/brand/pattern-*.svg`.
+- **Opening animation:** plays once per visit. Add `?intro` to any address to replay it.
+
+## Search and sharing
+
+Titles, descriptions, Open Graph, hreflang and structured data are in `src/lib/seo.ts`; `sitemap.ts`, `robots.ts` and `manifest.ts` are in `src/app`.
+The WhatsApp/Facebook preview images are `public/brand/og-ar.jpg` and `og-en.jpg` (1200×630).
 
 ## Where to edit
 
